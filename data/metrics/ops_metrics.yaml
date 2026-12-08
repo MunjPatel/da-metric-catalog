@@ -1,0 +1,62 @@
+# Operational / Support Metrics
+# Owner: ops-analytics team
+# Engine: SQLite (compatible with DuckDB with minor dialect changes)
+
+metrics:
+
+  - name: total_support_tickets
+    label: "Total Support Tickets"
+    owner: "ops-analytics@company.com"
+    grain: all_time
+    description: >
+      Count of all support tickets created. Baseline volume denominator
+      for SLA, resolution, and cost-per-ticket metrics.
+    sql: |
+      SELECT CAST(COUNT(*) AS FLOAT) AS value
+      FROM support_tickets
+    unit: "count"
+    tags: [ops, support, volume]
+    caveats:
+      - "Includes test tickets created by QA team (no filter applied yet)"
+      - "Bot-deflected inquiries are not logged here; ticket volume understates true contact rate"
+
+  - name: ticket_resolution_rate_pct
+    label: "Ticket Resolution Rate %"
+    owner: "ops-analytics@company.com"
+    grain: all_time
+    description: >
+      Percentage of support tickets that have been resolved (resolved = 1).
+      A key CSAT proxy; target is ≥ 90%.
+    sql: |
+      SELECT ROUND(
+        100.0 * SUM(CASE WHEN resolved = 1 THEN 1 ELSE 0 END) / COUNT(*),
+        2
+      ) AS value
+      FROM support_tickets
+    unit: "%"
+    tags: [ops, support, resolution, kpi]
+    caveats:
+      - "Tickets marked 'resolved' by auto-close after 7 days of inactivity inflate this metric"
+      - "Does not capture re-opened tickets; resolution is treated as one-time event"
+
+  - name: sla_breach_rate_pct
+    label: "SLA Breach Rate %"
+    owner: "ops-analytics@company.com"
+    grain: all_time
+    description: >
+      Percentage of resolved tickets where resolution took longer than the
+      contractual SLA (resolved_hours > sla_hours).  Target is < 10%.
+    sql: |
+      SELECT ROUND(
+        100.0 * SUM(
+          CASE WHEN resolved = 1 AND resolved_hours > sla_hours THEN 1 ELSE 0 END
+        ) / COUNT(*),
+        2
+      ) AS value
+      FROM support_tickets
+    unit: "%"
+    tags: [ops, support, sla, compliance, kpi]
+    caveats:
+      - "SLA clock starts at ticket creation, not first agent response; some teams use first-response SLA"
+      - "P0 (critical) tickets have a 4h SLA not modeled in synthetic data; actual breach rate may differ"
+      - "Denominator is ALL tickets (including unresolved); adjust to resolved-only for a stricter KPI"

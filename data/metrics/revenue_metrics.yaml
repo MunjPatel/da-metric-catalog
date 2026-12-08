@@ -1,0 +1,88 @@
+# Revenue Metrics
+# Owner: finance-analytics team
+# Engine: SQLite (compatible with DuckDB with minor dialect changes)
+
+metrics:
+
+  - name: total_revenue
+    label: "Total Revenue"
+    owner: "finance-analytics@company.com"
+    grain: all_time
+    description: >
+      Sum of all order revenue recorded in the warehouse.
+      Represents gross top-line across all channels and customer types.
+    sql: |
+      SELECT CAST(SUM(revenue) AS FLOAT) AS value
+      FROM orders
+    unit: "USD"
+    tags: [revenue, finance, kpi, executive]
+    caveats:
+      - "Includes orders that may later be refunded (refund table not yet modeled)"
+      - "Revenue is recognized at order date, not fulfillment or cash receipt"
+      - "Multi-currency orders are assumed pre-converted to USD; FX rate not stored"
+
+  - name: avg_order_value
+    label: "Average Order Value (AOV)"
+    owner: "finance-analytics@company.com"
+    grain: all_time
+    description: >
+      Mean revenue per order. Classic e-commerce KPI used to benchmark
+      product mix, upsell effectiveness, and campaign ROI.
+    sql: |
+      SELECT ROUND(AVG(revenue), 2) AS value
+      FROM orders
+    unit: "USD"
+    tags: [revenue, finance, kpi]
+    caveats:
+      - "AOV is sensitive to outlier high-value B2B orders; consider p50/p95 alongside mean"
+      - "Excludes cancelled orders if order table is filtered upstream (not yet implemented)"
+
+  - name: total_orders
+    label: "Total Orders"
+    owner: "finance-analytics@company.com"
+    grain: all_time
+    description: >
+      Count of all orders placed. Used as the volume denominator for
+      conversion-rate and per-order cost metrics.
+    sql: |
+      SELECT CAST(COUNT(*) AS FLOAT) AS value
+      FROM orders
+    unit: "count"
+    tags: [revenue, volume, kpi]
+    caveats:
+      - "Counts each order_id once; bundle orders are not split by line item"
+
+  - name: gross_margin_pct
+    label: "Gross Margin %"
+    owner: "finance-analytics@company.com"
+    grain: all_time
+    description: >
+      (Revenue − COGS) / Revenue × 100.  Measures the percentage of revenue
+      retained after direct cost of goods; proxy for unit economics health.
+    sql: |
+      SELECT ROUND(100.0 * SUM(revenue - cogs) / SUM(revenue), 2) AS value
+      FROM orders
+    unit: "%"
+    tags: [revenue, finance, margin, kpi]
+    caveats:
+      - "COGS is estimated from order-level margin; does not include fulfilment or shipping"
+      - "Negative margin orders exist in long-tail promotional SKUs — not filtered here"
+
+  - name: new_customer_revenue_share_pct
+    label: "New-Customer Revenue Share %"
+    owner: "growth-analytics@company.com"
+    grain: all_time
+    description: >
+      Percentage of total revenue coming from first-time buyer orders
+      (is_new_customer = 1).  Tracks new-customer growth contribution vs retention.
+    sql: |
+      SELECT ROUND(
+        100.0 * SUM(CASE WHEN is_new_customer = 1 THEN revenue ELSE 0 END) / SUM(revenue),
+        2
+      ) AS value
+      FROM orders
+    unit: "%"
+    tags: [revenue, growth, acquisition]
+    caveats:
+      - "is_new_customer is set at order creation time by the CRM pipeline; has ~2h lag"
+      - "Re-activated lapsed customers (>12 months gap) are NOT flagged as new here"

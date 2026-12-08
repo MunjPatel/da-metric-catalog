@@ -1,0 +1,76 @@
+# User / Customer Metrics
+# Owner: customer-analytics team
+# Engine: SQLite (compatible with DuckDB with minor dialect changes)
+
+metrics:
+
+  - name: total_customers
+    label: "Total Customers"
+    owner: "customer-analytics@company.com"
+    grain: all_time
+    description: >
+      Total number of customer records in the customer dimension table.
+      Includes churned customers unless a date-range filter is applied.
+    sql: |
+      SELECT CAST(COUNT(*) AS FLOAT) AS value
+      FROM customers
+    unit: "count"
+    tags: [customers, volume, kpi]
+    caveats:
+      - "Counts all historical customers including churned; use active_customers for current base"
+      - "Duplicate accounts due to identity stitching errors inflate this ~1-2% (known issue)"
+
+  - name: unique_buying_customers
+    label: "Unique Buying Customers"
+    owner: "customer-analytics@company.com"
+    grain: all_time
+    description: >
+      Count of distinct customers who have placed at least one order.
+      Useful for calculating purchase penetration vs total customer base.
+    sql: |
+      SELECT CAST(COUNT(DISTINCT customer_id) AS FLOAT) AS value
+      FROM orders
+    unit: "count"
+    tags: [customers, revenue, engagement]
+    caveats:
+      - "Guest checkouts are attributed to a generated customer_id and may overlap with registered accounts"
+
+  - name: churn_rate_pct
+    label: "Customer Churn Rate %"
+    owner: "customer-analytics@company.com"
+    grain: all_time
+    description: >
+      Percentage of customers in the dimension table flagged as churned.
+      Churn is defined as no purchase in the trailing 90 days + explicit
+      cancellation or CRM-flagged lapse.
+    sql: |
+      SELECT ROUND(
+        100.0 * SUM(CASE WHEN churned = 1 THEN 1 ELSE 0 END) / COUNT(*),
+        2
+      ) AS value
+      FROM customers
+    unit: "%"
+    tags: [customers, churn, retention, kpi]
+    caveats:
+      - "90-day inactivity window is an approximation; contractual churn (B2B) requires separate logic"
+      - "Churn flag is set nightly by retention pipeline; same-day churns appear next morning"
+      - "Does not distinguish voluntary vs involuntary churn (payment failure vs explicit cancellation)"
+
+  - name: premium_customer_pct
+    label: "Premium Customer Share %"
+    owner: "customer-analytics@company.com"
+    grain: all_time
+    description: >
+      Percentage of customers in the 'premium' segment.
+      Premium customers have higher LTV and qualify for dedicated support SLAs.
+    sql: |
+      SELECT ROUND(
+        100.0 * SUM(CASE WHEN segment = 'premium' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+      ) AS value
+      FROM customers
+    unit: "%"
+    tags: [customers, segmentation, premium]
+    caveats:
+      - "Segment is assigned by RFM model refreshed weekly; lag of up to 7 days after qualifying spend"
+      - "Enterprise customers are tracked separately and excluded from premium % (they are ≈10% of base)"

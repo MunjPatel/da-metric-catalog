@@ -1,0 +1,122 @@
+[
+  {
+    "name": "total_support_tickets",
+    "label": "Total Support Tickets",
+    "value": 100.0,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "total_support_tickets",
+    "run_ts": "2026-12-05T22:14:36.640138+00:00",
+    "unit": "count"
+  },
+  {
+    "name": "ticket_resolution_rate_pct",
+    "label": "Ticket Resolution Rate %",
+    "value": 84.0,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "ticket_resolution_rate_pct",
+    "run_ts": "2026-12-05T22:14:36.641140+00:00",
+    "unit": "%"
+  },
+  {
+    "name": "sla_breach_rate_pct",
+    "label": "SLA Breach Rate %",
+    "value": 57.0,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "sla_breach_rate_pct",
+    "run_ts": "2026-12-05T22:14:36.642138+00:00",
+    "unit": "%"
+  },
+  {
+    "name": "total_revenue",
+    "label": "Total Revenue",
+    "value": 136528.72000000006,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "total_revenue",
+    "run_ts": "2026-12-05T22:14:36.642648+00:00",
+    "unit": "USD"
+  },
+  {
+    "name": "avg_order_value",
+    "label": "Average Order Value (AOV)",
+    "value": 273.06,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "avg_order_value",
+    "run_ts": "2026-12-05T22:14:36.642648+00:00",
+    "unit": "USD"
+  },
+  {
+    "name": "total_orders",
+    "label": "Total Orders",
+    "value": 500.0,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "total_orders",
+    "run_ts": "2026-12-05T22:14:36.642648+00:00",
+    "unit": "count"
+  },
+  {
+    "name": "gross_margin_pct",
+    "label": "Gross Margin %",
+    "value": 45.23,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "gross_margin_pct",
+    "run_ts": "2026-12-05T22:14:36.644409+00:00",
+    "unit": "%"
+  },
+  {
+    "name": "new_customer_revenue_share_pct",
+    "label": "New-Customer Revenue Share %",
+    "value": 28.73,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "new_customer_revenue_share_pct",
+    "run_ts": "2026-12-05T22:14:36.644409+00:00",
+    "unit": "%"
+  },
+  {
+    "name": "total_customers",
+    "label": "Total Customers",
+    "value": 200.0,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "total_customers",
+    "run_ts": "2026-12-05T22:14:36.645949+00:00",
+    "unit": "count"
+  },
+  {
+    "name": "unique_buying_customers",
+    "label": "Unique Buying Customers",
+    "value": 185.0,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "unique_buying_customers",
+    "run_ts": "2026-12-05T22:14:36.645949+00:00",
+    "unit": "count"
+  },
+  {
+    "name": "churn_rate_pct",
+    "label": "Customer Churn Rate %",
+    "value": 19.0,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "churn_rate_pct",
+    "run_ts": "2026-12-05T22:14:36.646963+00:00",
+    "unit": "%"
+  },
+  {
+    "name": "premium_customer_pct",
+    "label": "Premium Customer Share %",
+    "value": 30.5,
+    "status": "passed",
+    "error": null,
+    "fixture_key": "premium_customer_pct",
+    "run_ts": "2026-12-05T22:14:36.646963+00:00",
+    "unit": "%"
+  }
+]

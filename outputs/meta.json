@@ -1,0 +1,19 @@
+{
+  "project": "Self-Serve Metric Catalog",
+  "n_metrics": 12,
+  "n_tables": 3,
+  "n_rows_total": 800,
+  "warehouse_rows": {
+    "n_customers": 200,
+    "n_orders": 500,
+    "n_support_tickets": 100
+  },
+  "last_run": "2026-12-05T22:14:36.658483+00:00",
+  "metrics_passed": 12,
+  "metrics_failed": 0,
+  "metrics_fixture_mismatch": 0,
+  "pass_rate": 1.0,
+  "warehouse_engine": "SQLite",
+  "fixture_path": "C:\\Users\\Munj Patel\\Desktop\\NYU\\2027_Roles\\portfolio\\projects\\data-analyst\\05_da_metric_catalog\\data\\fixtures\\expected_results.json",
+  "note": "dbt-ish self-serve metric catalog: YAML definitions \u2192 SQLite runner \u2192 Streamlit catalog UI. Prevents dashboard chaos by centralising metric SQL, caveats, and ownership in one place."
+}
