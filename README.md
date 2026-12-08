@@ -11,4 +11,7 @@ streamlit run app/dashboard.py
 pytest tests -q
 ```
 
+## Live demo
+
+[https://da-metric-catalog.streamlit.app/](https://da-metric-catalog.streamlit.app/)
 Committed artifacts under `outputs/` (when present) power the demo dashboard.
